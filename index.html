@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>入管申請用 情報収集フォーム / Formulir Informasi Imigrasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .hidden { display: none; }
+        .form-section { border-left: 4px solid #2563eb; padding-left: 1rem; margin-bottom: 2rem; }
+        label { font-weight: 600; display: block; margin-bottom: 0.25rem; }
+        .lang-id { font-weight: normal; font-size: 0.875rem; color: #4b5563; display: block; }
+        input[type="text"], input[type="date"], input[type="number"], select, textarea {
+            width: 100%; border: 1px solid #d1d5db; padding: 0.5rem; border-radius: 0.375rem; margin-bottom: 0.5rem;
+        }
+        .file-upload-box { background-color: #f9fafb; border: 2px dashed #d1d5db; padding: 1rem; border-radius: 0.5rem; }
+        .required-tag { background-color: #ef4444; color: white; padding: 0.1rem 0.4rem; font-size: 0.7rem; border-radius: 0.2rem; margin-left: 0.5rem; vertical-align: middle; }
+        .optional-tag { background-color: #9ca3af; color: white; padding: 0.1rem 0.4rem; font-size: 0.7rem; border-radius: 0.2rem; margin-left: 0.5rem; vertical-align: middle; }
+        
+        /* 確認画面用スタイル */
+        .confirm-row { border-bottom: 1px solid #e5e7eb; padding: 0.75rem 0; display: flex; flex-direction: column; }
+        .confirm-label { font-weight: bold; color: #1e40af; font-size: 0.875rem; }
+        .confirm-value { color: #374151; white-space: pre-wrap; margin-top: 0.25rem; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen py-10 px-4">
+
+    <div class="max-w-3xl mx-auto bg-white shadow-xl rounded-xl overflow-hidden">
+        <!-- ヘッダー / Header -->
+        <div class="bg-blue-700 p-6 text-white text-center">
+            <h1 id="display-company-name" class="text-xl font-bold mb-1"></h1>
+            <h2 class="text-lg">入管申請に伴う情報収集フォーム</h2>
+            <p class="text-sm opacity-90">Formulir Pengumpulan Informasi untuk Aplikasi Imigrasi</p>
+        </div>
+
+        <!-- フォーム入力画面 / Input Screen -->
+        <div id="input-screen">
+            <!-- 送信先エンドポイントを修正しました -->
+            <form id="main-form" action="https://formspree.io/f/mdadqwzy" method="POST" enctype="multipart/form-data" class="p-8 space-y-8">
+                
+                <script>
+                    // 【設定】ここを書き換えてください / Silakan ganti nama perusahaan di sini
+                    const COMPANY_NAME = "株式会社サンプル商事"; 
+                    document.getElementById('display-company-name').innerText = COMPANY_NAME;
+                </script>
+
+                <!-- 基本情報 / Informasi Dasar -->
+                <div class="form-section">
+                    <h3 class="text-lg font-bold text-blue-800 mb-4">基本情報 / Informasi Dasar</h3>
+                    
+                    <div class="mb-4">
+                        <label>氏名（パスポートの記載通り）<span class="required-tag">必須</span>
+                            <span class="lang-id">Nama Lengkap (Sesuai Paspor)</span>
+                        </label>
+                        <input type="text" name="氏名_Nama" data-label="氏名 / Nama" placeholder="E.g. MUHAMMAD ARIFIN" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label>フリガナ<span class="required-tag">必須</span>
+                            <span class="lang-id">Furigana (Nama dalam Katakana)</span>
+                            <span class="lang-id italic text-xs">
+                                ※日本で登録をするため変更ができません。一度決めたらそのフリガナをずっと使用してください。<br>
+                                ※Furigana ini akan digunakan untuk registrasi resmi di Jepang dan tidak dapat diubah. Harap gunakan ejaan yang sama secara konsisten setelah ditentukan.
+                            </span>
+                        </label>
+                        <input type="text" name="フリガナ_Furigana" data-label="フリガナ / Furigana" placeholder="E.g. ムハンマド アリフィン" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label>生年月日<span class="required-tag">必須</span>
+                            <span class="lang-id">Tanggal Larir</span>
+                        </label>
+                        <input type="date" name="生年月日_BirthDate" data-label="生年月日 / Tanggal Lahir" required>
+                    </div>
+                </div>
+
+                <!-- Q1. 在日親族 / Kerabat di Jepang -->
+                <div class="form-section">
+                    <h3 class="text-lg font-bold text-blue-800 mb-4">Q1. 日本に住んでいる家族・親族 / Keluarga atau Kerabat di Jepang</h3>
+                    <label>日本に住んでいる家族・親族はいますか？<span class="required-tag">必須</span>
+                        <span class="lang-id">Apakah Anda memiliki keluarga atau kerabat yang tinggal di Jepang?</span>
+                    </label>
+                    <div class="flex gap-4 mb-4">
+                        <label class="flex items-center font-normal">
+                            <input type="radio" name="在日親族の有無_HasRelatives" data-label="在日親族の有無 / Kerabat di Jepang" value="はい (Ya)" class="mr-2" onclick="toggleSection('relatives-detail', true)"> はい (Ya)
+                        </label>
+                        <label class="flex items-center font-normal">
+                            <input type="radio" name="在日親族の有無_HasRelatives" data-label="在日親族の有無 / Kerabat di Jepang" value="いいえ (Tidak)" class="mr-2" onclick="toggleSection('relatives-detail', false)" checked> いいえ (Tidak)
+                        </label>
+                    </div>
+
+                    <div id="relatives-detail" class="hidden bg-blue-50 p-4 rounded-lg space-y-4">
+                        <p class="text-sm font-bold text-blue-700">親族の詳細 / Detail Kerabat</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-sm">続柄 <span class="lang-id text-xs">Hubungan</span></label>
+                                <input type="text" name="親族_続柄" data-label="親族:続柄 / Hubungan">
+                            </div>
+                            <div>
+                                <label class="text-sm">氏名 <span class="lang-id text-xs">Nama Lengkap</span></label>
+                                <input type="text" name="親族_氏名" data-label="親族:氏名 / Nama">
+                            </div>
+                            <div>
+                                <label class="text-sm">生年月日 <span class="lang-id text-xs">Tanggal Lahir</span></label>
+                                <input type="date" name="親族_生年月日" data-label="親族:生年月日 / Tanggal Lahir">
+                            </div>
+                            <div>
+                                <label class="text-sm">同居予定の有無 <span class="lang-id text-xs">Rencana Tinggal Bersama</span></label>
+                                <select name="親族_同居予定" data-label="親族:同居予定 / Rencana Tinggal Bersama">
+                                    <option value="しない (Tidak)">しない (Tidak)</option>
+                                    <option value="する (Ya)">する (Ya)</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="text-sm">勤務先名・通学先 <span class="lang-id text-xs">Tempat Kerja / Sekolah</span></label>
+                                <input type="text" name="親族_勤務先" data-label="親族:勤務先 / Tempat Kerja">
+                            </div>
+                            <div>
+                                <label class="text-sm">在留カード番号 <span class="lang-id text-xs">Nomor Kartu Residen (Zairyu Card)</span></label>
+                                <input type="text" name="親族_在留カード番号" data-label="親族:在留カード番号 / No. Zairyu Card">
+                            </div>
+                            <div>
+                                <label class="text-sm">在留資格 <span class="lang-id text-xs">Status Izin Tinggal</span></label>
+                                <input type="text" name="親族_在留資格" data-label="親族:在留資格 / Status Izin Tinggal">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Q2 & Q3. 出入国歴 / Riwayat Imigrasi -->
+                <div class="form-section">
+                    <h3 class="text-lg font-bold text-blue-800 mb-4">Q2 & Q3. 出入国歴 / Riwayat Imigrasi</h3>
+                    
+                    <div class="mb-6">
+                        <label>Q2. 過去の出入国回数（日本への入国回数）
+                            <span class="lang-id">Berapa kali Anda telah masuk ke Jepang sebelumnya?</span>
+                        </label>
+                        <input type="number" name="入国回数_EntryCount" data-label="Q2:入国回数 / Jumlah Masuk Jepang" min="0" placeholder="0">
+                    </div>
+
+                    <div>
+                        <label>Q3. 一番直近の出入国歴（期間と目的）
+                            <span class="lang-id">Riwayat kunjungan terakhir ke Jepang (Periode dan Tujuan)</span>
+                        </label>
+                        <textarea name="直近の入国歴_LastEntry" data-label="Q3:直近の入国歴 / Riwayat Terakhir" rows="2" placeholder="E.g. 2022/04 - 2023/04, 技能実習 (Magang), 一時帰国 (Pulang kampung sementara)"></textarea>
+                    </div>
+                </div>
+
+                <!-- Q4. 犯罪歴 / Catatan Kriminal -->
+                <div class="form-section">
+                    <h3 class="text-lg font-bold text-blue-800 mb-4">Q4. 犯罪・交通違反歴 / Catatan Kriminal & Pelanggaran Lalu Lintas</h3>
+                    <label>犯罪や交通違反による処罰を受けたことがありますか？<span class="required-tag">必須</span>
+                        <span class="lang-id">Apakah Anda pernah menerima hukuman karena kejahatan atau pelanggaran lalu lintas?</span>
+                    </label>
+                    <div class="flex gap-4">
+                        <label class="flex items-center font-normal">
+                            <input type="radio" name="犯罪歴の有無_CriminalRecord" data-label="Q4:犯罪歴 / Catatan Kriminal" value="あり (Ada)" class="mr-2" required> あり (Ada)
+                        </label>
+                        <label class="flex items-center font-normal">
+                            <input type="radio" name="犯罪歴の有無_CriminalRecord" data-label="Q4:犯罪歴 / Catatan Kriminal" value="なし (Tidak Ada)" class="mr-2" required checked> なし (Tidak Ada)
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q5. COE歴 / Riwayat COE -->
+                <div class="form-section">
+                    <h3 class="text-lg font-bold text-blue-800 mb-4">Q5. 過去の交付歴（回数） / Riwayat Penerbitan Sebelumnya (Jumlah)</h3>
+                    
+                    <div class="mb-4">
+                        <label>過去の交付歴は「技能実習」の1回のみですか？<span class="required-tag">必須</span>
+                            <span class="lang-id italic text-xs">※技能実習の経験がある方は、それも1回としてカウントしてください。 / Bagi yang memiliki pengalaman Magang (TITP), harap hitung itu sebagai 1 kali.</span>
+                        </label>
+                        <select name="COE交付歴のタイプ_COEHistory" data-label="Q5:過去の交付歴タイプ / Tipe Riwayat COE" required>
+                            <option value="はい、技能実習の1回のみ (Ya, hanya Magang)">はい、技能実習の1回のみ (Ya, hanya Magang)</option>
+                            <option value="いいえ、それ以外 / 複数回 (Tidak, ada riwayat lain / lebih dari sekali)">いいえ、それ以外 / 複数回 (Tidak, ada riwayat lain / lebih dari sekali)</option>
+                            <option value="交付されたことはない (Belum pernah diterbitkan)">交付されたことはない (Belum pernah diterbitkan)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label>過去に「不交付（不許可）」になった歴はありますか？<span class="required-tag">必須</span>
+                            <span class="lang-id">Apakah Anda pernah memiliki riwayat permohonan yang ditolak (tidak diterbitkan)?</span>
+                        </label>
+                        <div class="flex gap-4 mb-2">
+                            <label class="flex items-center font-normal">
+                                <input type="radio" name="不交付歴の有無_COEDenial" data-label="Q5:不交付歴 / Riwayat Penolakan COE" value="あり (Ada)" class="mr-2" onclick="toggleSection('denial-detail', true)" required> あり (Ada)
+                            </label>
+                            <label class="flex items-center font-normal">
+                                <input type="radio" name="不交付歴の有無_COEDenial" data-label="Q5:不交付歴 / Riwayat Penolakan COE" value="なし (Tidak Ada)" class="mr-2" onclick="toggleSection('denial-detail', false)" required checked> なし (Tidak Ada)
+                            </label>
+                        </div>
+                        <div id="denial-detail" class="hidden">
+                            <label class="text-sm mt-2">何の申請時に不許可になったか、その理由を詳しく記載してください。
+                                <span class="lang-id text-xs italic">Sebutkan secara rinci alasan dan jenis aplikasi apa yang ditolak sebelumnya.</span>
+                            </label>
+                            <textarea name="不許可の理由_DenialReason" data-label="Q5:不許可の理由 / Alasan Penolakan" rows="3" placeholder="理由を入力してください / Masukkan alasan detail"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Q6. 退去強制等 / Deportasi -->
+                <div class="form-section">
+                    <h3 class="text-lg font-bold text-blue-800 mb-4">Q6. 退去強制・出国命令歴 / Riwayat Deportasi atau Perintah Keberangkatan</h3>
+                    <label>退去強制または出国命令による出国の経験はありますか？<span class="required-tag">必須</span>
+                        <span class="lang-id">Apakah Anda pernah dideportasi or diperintahkan untuk meninggalkan Jepang?</span>
+                    </label>
+                    <div class="flex gap-4 mb-2">
+                        <label class="flex items-center font-normal">
+                            <input type="radio" name="退去強制歴の有無_Deportation" data-label="Q6:退去強制歴 / Riwayat Deportasi" value="あり (Ada)" class="mr-2" onclick="toggleSection('deportation-detail', true)" required> あり (Ada)
+                        </label>
+                        <label class="flex items-center font-normal">
+                            <input type="radio" name="退去強制歴の有無_Deportation" data-label="Q6:退去強制歴 / Riwayat Deportasi" value="なし (Tidak Ada)" class="mr-2" onclick="toggleSection('deportation-detail', false)" required checked> なし (Tidak Ada)
+                        </label>
+                    </div>
+                    <div id="deportation-detail" class="hidden">
+                        <label class="text-sm mt-2">どのような理由・内容で出国命令（または退去強制）を受けたのか、具体的に記載してください。
+                            <span class="lang-id text-xs italic">Jelaskan secara spesifik alasan dan rincian mengapa Anda menerima perintah keberangkatan atau deportasi.</span>
+                        </label>
+                        <textarea name="退去強制の理由_DeportationReason" data-label="Q6:退去理由 / Rincian Deportasi" rows="3" placeholder="詳細を入力してください / Masukkan rincian detail"></textarea>
+                    </div>
+                </div>
+
+                <!-- 提出書類 / Unggah Dokumen -->
+                <div class="form-section">
+                    <h3 class="text-lg font-bold text-blue-800 mb-4">提出書類 / Dokumen yang Harus Diunggah</h3>
+                    
+                    <div class="space-y-6">
+                        <div class="file-upload-box">
+                            <label>1. 本人写真 / Foto Diri<span class="required-tag">必須</span>
+                                <span class="lang-id">
+                                    ・在留カードに掲載される写真であること / Foto ini akan digunakan untuk Kartu Residen.<br>
+                                    ・背景は無地（白など）であること / Latar belakang harus polos (seperti putih, dll).<br>
+                                    ・サイズ目安 4x3cm / Ukuran sekitar 4x3cm.
+                                </span>
+                            </label>
+                            <input type="file" name="file_photo" data-label="書類1:本人写真 / Foto Diri" accept="image/*" required>
+                        </div>
+
+                        <div class="file-upload-box">
+                            <label>2. パスポート写し / Fotokopi Paspor<span class="optional-tag">任意</span>
+                                <span class="lang-id">
+                                    ・顔写真のページ / Halaman data diri.<br>
+                                    ・スタンプ（出入国印）やVISAのあるページすべて / Semua halaman yang terdapat stempel (cap imigrasi) atau VISA.<br>
+                                    ・これから交付を予定している方は、取得後に別途提出してください。 / Jika Anda akan segera mendapatkan paspor, harap kumpulkan secara terpisah setelah mendapatkannya.
+                                </span>
+                            </label>
+                            <div class="space-y-2 mt-2">
+                                <input type="file" name="file_passport_1" data-label="書類2:パスポート1 / Paspor 1" accept="image/*,application/pdf">
+                                <input type="file" name="file_passport_2" data-label="書類2:パスポート2 / Paspor 2" accept="image/*,application/pdf">
+                                <input type="file" name="file_passport_3" data-label="書類2:パスポート3 / Paspor 3" accept="image/*,application/pdf">
+                                <input type="file" name="file_passport_4" data-label="書類2:パスポート4 / Paspor 4" accept="image/*,application/pdf">
+                            </div>
+                        </div>
+
+                        <div class="file-upload-box">
+                            <label>3. 健康診断結果 / Hasil Pemeriksaan Kesehatan<span class="optional-tag">任意</span>
+                                <span class="lang-id">
+                                    ・1年以内のもの / Hasil dalam 1 tahun terakhir.<br>
+                                    ・受診予定などで手元にない場合は、後日別途提出してください / Jika belum ada karena jadwal pemeriksaan, harap kumpulkan secara terpisah di kemudian hari.
+                                </span>
+                            </label>
+                            <input type="file" name="file_medical" data-label="書類3:健康診断 / Hasil Medis" accept="image/*,application/pdf">
+                        </div>
+
+                        <div class="file-upload-box">
+                            <label>4. その他書類（合格証など） / Dokumen Lainnya (Sertifikat, dll)<span class="required-tag">必須</span>
+                                <span class="lang-id">
+                                    技能実習または特定技能の合格証など。 / Sertifikat kelulusan Magang (TITP) atau SSW.<br>
+                                    ※少なくとも1つのファイルをアップロードしてください。 / Harap unggah setidaknya satu file.
+                                </span>
+                            </label>
+                            <div class="space-y-2 mt-2">
+                                <input type="file" name="file_cert_1" data-label="書類4:その他1 / Lainnya 1" accept="image/*,application/pdf">
+                                <input type="file" name="file_cert_2" data-label="書類4:その他2 / Lainnya 2" accept="image/*,application/pdf">
+                                <input type="file" name="file_cert_3" data-label="書類4:その他3 / Lainnya 3" accept="image/*,application/pdf">
+                                <input type="file" name="file_cert_4" data-label="書類4:その他4 / Lainnya 4" accept="image/*,application/pdf">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 送信ボタン / Submit -->
+                <div class="pt-6">
+                    <button type="button" onclick="showConfirmation()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-lg shadow-lg transition-all transform hover:scale-[1.01]">
+                        入力内容を確認する / Periksa Isi Input
+                    </button>
+                    <p class="text-center text-xs text-gray-500 mt-4 italic">
+                        送信された情報は厳重に管理され、入国管理局への申請目的以外には使用されません。<br>
+                        Informasi yang dikirimkan akan dikelola dengan ketat och hanya digunakan untuk keperluan aplikasi imigrasi.
+                    </p>
+                </div>
+            </form>
+        </div>
+
+        <!-- 確認画面 / Confirmation Screen -->
+        <div id="confirm-screen" class="hidden p-8 space-y-6">
+            <h3 class="text-xl font-bold text-blue-800 border-b-2 border-blue-800 pb-2">入力内容の確認 / Konfirmasi Isi Input</h3>
+            <p class="text-sm text-gray-600">
+                以下の内容で間違いありませんか？問題なければ「この内容で送信する」を押してください。<br>
+                Apakah isi berikut ini sudah benar? Jika tidak ada masalah, silakan tekan "Kirim dengan isi ini".
+            </p>
+            
+            <div id="confirm-data-list" class="bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-1">
+                <!-- ここにJavaScriptで内容が生成されます -->
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-4 pt-4">
+                <button type="button" onclick="hideConfirmation()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-bold py-4 rounded-lg shadow transition-all">
+                    修正する / Ubah (Edit)
+                </button>
+                <button type="button" onclick="finalSubmit()" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-lg shadow transition-all transform hover:scale-[1.01]">
+                    この内容で送信する / Kirim Informasi Ini
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const mainForm = document.getElementById('main-form');
+        const inputScreen = document.getElementById('input-screen');
+        const confirmScreen = document.getElementById('confirm-screen');
+        const confirmDataList = document.getElementById('confirm-data-list');
+
+        // セクションの表示・非表示を切り替える関数
+        function toggleSection(id, show) {
+            const el = document.getElementById(id);
+            if (show) {
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+
+        // 確認画面を表示する関数
+        function showConfirmation() {
+            // 基本的なバリデーションチェック (HTML5)
+            if (!mainForm.checkValidity()) {
+                mainForm.reportValidity();
+                return;
+            }
+
+            // 「4. その他書類」のカスタムチェック (少なくとも1つ必須)
+            const certFields = ['file_cert_1', 'file_cert_2', 'file_cert_3', 'file_cert_4'];
+            const hasCert = certFields.some(name => mainForm.querySelector(`[name="${name}"]`).files.length > 0);
+            
+            const firstCertField = mainForm.querySelector('[name="file_cert_1"]');
+            if (!hasCert) {
+                firstCertField.setCustomValidity("「その他書類」を少なくとも1つアップロードしてください。 / Harap unggah setidaknya satu dokumen lainnya.");
+                mainForm.reportValidity();
+                return;
+            } else {
+                firstCertField.setCustomValidity("");
+            }
+
+            confirmDataList.innerHTML = '';
+            
+            // フォームの各要素をループして確認用リストを作成
+            const elements = mainForm.querySelectorAll('input, select, textarea');
+            const processedNames = new Set();
+
+            elements.forEach(el => {
+                const name = el.name;
+                if (!name || processedNames.has(name)) return;
+                
+                const label = el.getAttribute('data-label') || name;
+                let value = "";
+
+                if (el.type === 'file') {
+                    const files = el.files;
+                    if (files.length > 0) {
+                        value = Array.from(files).map(f => f.name).join(', ');
+                    } else {
+                        value = "(未添付 / Tidak dilampirkan)";
+                    }
+                } else if (el.type === 'radio') {
+                    const checkedRadio = mainForm.querySelector(`input[name="${name}"]:checked`);
+                    value = checkedRadio ? checkedRadio.value : "";
+                } else {
+                    value = el.value || "(記入なし / Tidak diisi)";
+                }
+
+                // 表示用のHTMLを生成
+                const row = document.createElement('div');
+                row.className = 'confirm-row';
+                row.innerHTML = `
+                    <div class="confirm-label">${label}</div>
+                    <div class="confirm-value">${value}</div>
+                `;
+                confirmDataList.appendChild(row);
+                processedNames.add(name);
+            });
+
+            // 画面切り替え
+            inputScreen.classList.add('hidden');
+            confirmScreen.classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        // 確認画面から戻る関数
+        function hideConfirmation() {
+            confirmScreen.classList.add('hidden');
+            inputScreen.classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        // 最終送信を実行する関数
+        function finalSubmit() {
+            mainForm.submit();
+        }
+    </script>
+</body>
+</html>
