@@ -21,6 +21,13 @@
         .confirm-row { border-bottom: 1px solid #e5e7eb; padding: 0.75rem 0; display: flex; flex-direction: column; }
         .confirm-label { font-weight: bold; color: #1e40af; font-size: 0.875rem; }
         .confirm-value { color: #374151; white-space: pre-wrap; margin-top: 0.25rem; }
+
+        /* ボタン無効化スタイル */
+        button:disabled {
+            background-color: #9ca3af !important;
+            cursor: not-allowed;
+            transform: none !important;
+        }
     </style>
 </head>
 <body class="bg-slate-100 min-h-screen py-10 px-4">
@@ -35,12 +42,10 @@
 
         <!-- フォーム入力画面 / Input Screen -->
         <div id="input-screen">
-            <!-- 送信先エンドポイントを修正しました -->
             <form id="main-form" action="https://formspree.io/f/mdadqwzy" method="POST" enctype="multipart/form-data" class="p-8 space-y-8">
                 
                 <script>
-                    // 【設定】ここを書き換えてください / Silakan ganti nama perusahaan di sini
-                    const COMPANY_NAME = "株式会社サンプル商事"; 
+                    const COMPANY_NAME = "株式会社Makana Global Support"; 
                     document.getElementById('display-company-name').innerText = COMPANY_NAME;
                 </script>
 
@@ -58,17 +63,13 @@
                     <div class="mb-4">
                         <label>フリガナ<span class="required-tag">必須</span>
                             <span class="lang-id">Furigana (Nama dalam Katakana)</span>
-                            <span class="lang-id italic text-xs">
-                                ※日本で登録をするため変更ができません。一度決めたらそのフリガナをずっと使用してください。<br>
-                                ※Furigana ini akan digunakan untuk registrasi resmi di Jepang dan tidak dapat diubah. Harap gunakan ejaan yang sama secara konsisten setelah ditentukan.
-                            </span>
                         </label>
                         <input type="text" name="フリガナ_Furigana" data-label="フリガナ / Furigana" placeholder="E.g. ムハンマド アリフィン" required>
                     </div>
 
                     <div class="mb-4">
                         <label>生年月日<span class="required-tag">必須</span>
-                            <span class="lang-id">Tanggal Larir</span>
+                            <span class="lang-id">Tanggal Lahir</span>
                         </label>
                         <input type="date" name="生年月日_BirthDate" data-label="生年月日 / Tanggal Lahir" required>
                     </div>
@@ -142,7 +143,7 @@
                         <label>Q3. 一番直近の出入国歴（期間と目的）
                             <span class="lang-id">Riwayat kunjungan terakhir ke Jepang (Periode dan Tujuan)</span>
                         </label>
-                        <textarea name="直近の入国歴_LastEntry" data-label="Q3:直近の入国歴 / Riwayat Terakhir" rows="2" placeholder="E.g. 2022/04 - 2023/04, 技能実習 (Magang), 一時帰国 (Pulang kampung sementara)"></textarea>
+                        <textarea name="直近の入国歴_LastEntry" data-label="Q3:直近の入国歴 / Riwayat Terakhir" rows="2" placeholder="E.g. 2022/04 - 2023/04, 技能実習 (Magang)"></textarea>
                     </div>
                 </div>
 
@@ -165,128 +166,105 @@
                 <!-- Q5. COE歴 / Riwayat COE -->
                 <div class="form-section">
                     <h3 class="text-lg font-bold text-blue-800 mb-4">Q5. 過去の交付歴（回数） / Riwayat Penerbitan Sebelumnya (Jumlah)</h3>
-                    
                     <div class="mb-4">
                         <label>過去の交付歴は「技能実習」の1回のみですか？<span class="required-tag">必須</span>
-                            <span class="lang-id italic text-xs">※技能実習の経験がある方は、それも1回としてカウントしてください。 / Bagi yang memiliki pengalaman Magang (TITP), harap hitung itu sebagai 1 kali.</span>
                         </label>
-                        <select name="COE交付歴のタイプ_COEHistory" data-label="Q5:過去の交付歴タイプ / Tipe Riwayat COE" required>
+                        <select name="COE交付歴のタイプ_COEHistory" data-label="Q5:過去の交付歴タイプ" required>
                             <option value="はい、技能実習の1回のみ (Ya, hanya Magang)">はい、技能実習の1回のみ (Ya, hanya Magang)</option>
-                            <option value="いいえ、それ以外 / 複数回 (Tidak, ada riwayat lain / lebih dari sekali)">いいえ、それ以外 / 複数回 (Tidak, ada riwayat lain / lebih dari sekali)</option>
-                            <option value="交付されたことはない (Belum pernah diterbitkan)">交付されたことはない (Belum pernah diterbitkan)</option>
+                            <option value="いいえ、それ以外 / 複数回 (Tidak, ada riwayat lain)">いいえ、それ以外 / 複数回 (Tidak, ada riwayat lain)</option>
+                            <option value="交付されたことはない (Belum pernah)">交付されたことはない (Belum pernah)</option>
                         </select>
                     </div>
 
                     <div class="mb-4">
-                        <label>過去に「不交付（不許可）」になった歴はありますか？<span class="required-tag">必須</span>
-                            <span class="lang-id">Apakah Anda pernah memiliki riwayat permohonan yang ditolak (tidak diterbitkan)?</span>
-                        </label>
+                        <label>過去に「不交付（不許可）」になった歴はありますか？<span class="required-tag">必須</span></label>
                         <div class="flex gap-4 mb-2">
                             <label class="flex items-center font-normal">
-                                <input type="radio" name="不交付歴の有無_COEDenial" data-label="Q5:不交付歴 / Riwayat Penolakan COE" value="あり (Ada)" class="mr-2" onclick="toggleSection('denial-detail', true)" required> あり (Ada)
+                                <input type="radio" name="不交付歴の有無_COEDenial" data-label="Q5:不交付歴" value="あり (Ada)" class="mr-2" onclick="toggleSection('denial-detail', true)" required> あり (Ada)
                             </label>
                             <label class="flex items-center font-normal">
-                                <input type="radio" name="不交付歴の有無_COEDenial" data-label="Q5:不交付歴 / Riwayat Penolakan COE" value="なし (Tidak Ada)" class="mr-2" onclick="toggleSection('denial-detail', false)" required checked> なし (Tidak Ada)
+                                <input type="radio" name="不交付歴の有無_COEDenial" data-label="Q5:不交付歴" value="なし (Tidak Ada)" class="mr-2" onclick="toggleSection('denial-detail', false)" required checked> なし (Tidak Ada)
                             </label>
                         </div>
                         <div id="denial-detail" class="hidden">
-                            <label class="text-sm mt-2">何の申請時に不許可になったか、その理由を詳しく記載してください。
-                                <span class="lang-id text-xs italic">Sebutkan secara rinci alasan dan jenis aplikasi apa yang ditolak sebelumnya.</span>
-                            </label>
-                            <textarea name="不許可の理由_DenialReason" data-label="Q5:不許可の理由 / Alasan Penolakan" rows="3" placeholder="理由を入力してください / Masukkan alasan detail"></textarea>
+                            <textarea name="不許可の理由_DenialReason" data-label="Q5:不許可の理由" rows="3" placeholder="詳細を入力してください"></textarea>
                         </div>
                     </div>
                 </div>
 
                 <!-- Q6. 退去強制等 / Deportasi -->
                 <div class="form-section">
-                    <h3 class="text-lg font-bold text-blue-800 mb-4">Q6. 退去強制・出国命令歴 / Riwayat Deportasi atau Perintah Keberangkatan</h3>
-                    <label>退去強制または出国命令による出国の経験はありますか？<span class="required-tag">必須</span>
-                        <span class="lang-id">Apakah Anda pernah dideportasi or diperintahkan untuk meninggalkan Jepang?</span>
-                    </label>
+                    <h3 class="text-lg font-bold text-blue-800 mb-4">Q6. 退去強制・出国命令歴 / Riwayat Deportasi</h3>
+                    <label>退去強制または出国命令による出国の経験はありますか？<span class="required-tag">必須</span></label>
                     <div class="flex gap-4 mb-2">
                         <label class="flex items-center font-normal">
-                            <input type="radio" name="退去強制歴の有無_Deportation" data-label="Q6:退去強制歴 / Riwayat Deportasi" value="あり (Ada)" class="mr-2" onclick="toggleSection('deportation-detail', true)" required> あり (Ada)
+                            <input type="radio" name="退去強制歴の有無_Deportation" data-label="Q6:退去強制歴" value="あり (Ada)" class="mr-2" onclick="toggleSection('deportation-detail', true)" required> あり (Ada)
                         </label>
                         <label class="flex items-center font-normal">
-                            <input type="radio" name="退去強制歴の有無_Deportation" data-label="Q6:退去強制歴 / Riwayat Deportasi" value="なし (Tidak Ada)" class="mr-2" onclick="toggleSection('deportation-detail', false)" required checked> なし (Tidak Ada)
+                            <input type="radio" name="退去強制歴の有無_Deportation" data-label="Q6:退去強制歴" value="なし (Tidak Ada)" class="mr-2" onclick="toggleSection('deportation-detail', false)" required checked> なし (Tidak Ada)
                         </label>
                     </div>
                     <div id="deportation-detail" class="hidden">
-                        <label class="text-sm mt-2">どのような理由・内容で出国命令（または退去強制）を受けたのか、具体的に記載してください。
-                            <span class="lang-id text-xs italic">Jelaskan secara spesifik alasan dan rincian mengapa Anda menerima perintah keberangkatan atau deportasi.</span>
-                        </label>
-                        <textarea name="退去強制の理由_DeportationReason" data-label="Q6:退去理由 / Rincian Deportasi" rows="3" placeholder="詳細を入力してください / Masukkan rincian detail"></textarea>
+                        <textarea name="退去強制の理由_DeportationReason" data-label="Q6:退去理由" rows="3" placeholder="詳細を入力してください"></textarea>
                     </div>
                 </div>
 
                 <!-- 提出書類 / Unggah Dokumen -->
                 <div class="form-section">
                     <h3 class="text-lg font-bold text-blue-800 mb-4">提出書類 / Dokumen yang Harus Diunggah</h3>
-                    
                     <div class="space-y-6">
                         <div class="file-upload-box">
-                            <label>1. 本人写真 / Foto Diri<span class="required-tag">必須</span>
-                                <span class="lang-id">
-                                    ・在留カードに掲載される写真であること / Foto ini akan digunakan untuk Kartu Residen.<br>
-                                    ・背景は無地（白など）であること / Latar belakang harus polos (seperti putih, dll).<br>
-                                    ・サイズ目安 4x3cm / Ukuran sekitar 4x3cm.
-                                </span>
-                            </label>
-                            <input type="file" name="file_photo" data-label="書類1:本人写真 / Foto Diri" accept="image/*" required>
+                            <label>1. 本人写真 / Foto Diri<span class="required-tag">必須</span></label>
+                            <input type="file" name="file_photo" data-label="書類1:本人写真" accept="image/*" required>
                         </div>
 
                         <div class="file-upload-box">
-                            <label>2. パスポート写し / Fotokopi Paspor<span class="optional-tag">任意</span>
-                                <span class="lang-id">
-                                    ・顔写真のページ / Halaman data diri.<br>
-                                    ・スタンプ（出入国印）やVISAのあるページすべて / Semua halaman yang terdapat stempel (cap imigrasi) atau VISA.<br>
-                                    ・これから交付を予定している方は、取得後に別途提出してください。 / Jika Anda akan segera mendapatkan paspor, harap kumpulkan secara terpisah setelah mendapatkannya.
-                                </span>
-                            </label>
+                            <label>2. パスポート写し / Fotokopi Paspor<span class="optional-tag">任意</span></label>
                             <div class="space-y-2 mt-2">
-                                <input type="file" name="file_passport_1" data-label="書類2:パスポート1 / Paspor 1" accept="image/*,application/pdf">
-                                <input type="file" name="file_passport_2" data-label="書類2:パスポート2 / Paspor 2" accept="image/*,application/pdf">
-                                <input type="file" name="file_passport_3" data-label="書類2:パスポート3 / Paspor 3" accept="image/*,application/pdf">
-                                <input type="file" name="file_passport_4" data-label="書類2:パスポート4 / Paspor 4" accept="image/*,application/pdf">
+                                <input type="file" name="file_passport_1" data-label="書類2:パスポート1" accept="image/*,application/pdf">
+                                <input type="file" name="file_passport_2" data-label="書類2:パスポート2" accept="image/*,application/pdf">
+                                <input type="file" name="file_passport_3" data-label="書類2:パスポート3" accept="image/*,application/pdf">
+                                <input type="file" name="file_passport_4" data-label="書類2:パスポート4" accept="image/*,application/pdf">
                             </div>
                         </div>
 
                         <div class="file-upload-box">
-                            <label>3. 健康診断結果 / Hasil Pemeriksaan Kesehatan<span class="optional-tag">任意</span>
-                                <span class="lang-id">
-                                    ・1年以内のもの / Hasil dalam 1 tahun terakhir.<br>
-                                    ・受診予定などで手元にない場合は、後日別途提出してください / Jika belum ada karena jadwal pemeriksaan, harap kumpulkan secara terpisah di kemudian hari.
-                                </span>
-                            </label>
-                            <input type="file" name="file_medical" data-label="書類3:健康診断 / Hasil Medis" accept="image/*,application/pdf">
+                            <label>3. 健康診断結果 / Hasil Medis<span class="optional-tag">任意</span></label>
+                            <input type="file" name="file_medical" data-label="書類3:健康診断" accept="image/*,application/pdf">
                         </div>
 
                         <div class="file-upload-box">
-                            <label>4. その他書類（合格証など） / Dokumen Lainnya (Sertifikat, dll)<span class="required-tag">必須</span>
-                                <span class="lang-id">
-                                    技能実習または特定技能の合格証など。 / Sertifikat kelulusan Magang (TITP) atau SSW.<br>
-                                    ※少なくとも1つのファイルをアップロードしてください。 / Harap unggah setidaknya satu file.
-                                </span>
-                            </label>
+                            <label>4. その他書類 / Dokumen Lainnya<span class="required-tag">必須</span></label>
                             <div class="space-y-2 mt-2">
-                                <input type="file" name="file_cert_1" data-label="書類4:その他1 / Lainnya 1" accept="image/*,application/pdf">
-                                <input type="file" name="file_cert_2" data-label="書類4:その他2 / Lainnya 2" accept="image/*,application/pdf">
-                                <input type="file" name="file_cert_3" data-label="書類4:その他3 / Lainnya 3" accept="image/*,application/pdf">
-                                <input type="file" name="file_cert_4" data-label="書類4:その他4 / Lainnya 4" accept="image/*,application/pdf">
+                                <input type="file" name="file_cert_1" data-label="書類4:その他1" accept="image/*,application/pdf">
+                                <input type="file" name="file_cert_2" data-label="書類4:その他2" accept="image/*,application/pdf">
+                                <input type="file" name="file_cert_3" data-label="書類4:その他3" accept="image/*,application/pdf">
+                                <input type="file" name="file_cert_4" data-label="書類4:その他4" accept="image/*,application/pdf">
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 送信ボタン / Submit -->
-                <div class="pt-6">
-                    <button type="button" onclick="showConfirmation()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-lg shadow-lg transition-all transform hover:scale-[1.01]">
+                <!-- 容量表示とボタンエリア -->
+                <div class="pt-6 border-t border-gray-200">
+                    <div id="file-size-status" class="mb-4 p-4 rounded-lg bg-gray-50 border border-gray-200">
+                        <div id="size-text" class="text-sm font-bold text-gray-700 mb-1">
+                            現在の合計ファイルサイズ：<span id="current-size-display">0.00</span> MB / 25 MB
+                        </div>
+                        <div id="size-warning-msg" class="text-xs text-red-600 font-bold hidden">
+                            ⚠️ ファイル容量が大きすぎます。写真の解像度を下げるか、枚数を減らしてください。<br>
+                            Ukuran file terlalu besar. Harap kurangi resolusi foto atau kurangi jumlah file.
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-1.5 mt-2">
+                            <div id="size-progress-bar" class="bg-blue-600 h-1.5 rounded-full transition-all" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <button type="button" id="btn-confirm" onclick="showConfirmation()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-lg shadow-lg transition-all transform hover:scale-[1.01]">
                         入力内容を確認する / Periksa Isi Input
                     </button>
                     <p class="text-center text-xs text-gray-500 mt-4 italic">
-                        送信された情報は厳重に管理され、入国管理局への申請目的以外には使用されません。<br>
-                        Informasi yang dikirimkan akan dikelola dengan ketat och hanya digunakan untuk keperluan aplikasi imigrasi.
+                        送信された情報は厳重に管理され、入国管理局への申請目的以外には使用されません。
                     </p>
                 </div>
             </form>
@@ -296,13 +274,10 @@
         <div id="confirm-screen" class="hidden p-8 space-y-6">
             <h3 class="text-xl font-bold text-blue-800 border-b-2 border-blue-800 pb-2">入力内容の確認 / Konfirmasi Isi Input</h3>
             <p class="text-sm text-gray-600">
-                以下の内容で間違いありませんか？問題なければ「この内容で送信する」を押してください。<br>
-                Apakah isi berikut ini sudah benar? Jika tidak ada masalah, silakan tekan "Kirim dengan isi ini".
+                以下の内容で間違いありませんか？問題なければ「この内容で送信する」を押してください。
             </p>
             
-            <div id="confirm-data-list" class="bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-1">
-                <!-- ここにJavaScriptで内容が生成されます -->
-            </div>
+            <div id="confirm-data-list" class="bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-1"></div>
 
             <div class="flex flex-col md:flex-row gap-4 pt-4">
                 <button type="button" onclick="hideConfirmation()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-bold py-4 rounded-lg shadow transition-all">
@@ -313,7 +288,6 @@
                 </button>
             </div>
         </div>
-
     </div>
 
     <script>
@@ -321,32 +295,72 @@
         const inputScreen = document.getElementById('input-screen');
         const confirmScreen = document.getElementById('confirm-screen');
         const confirmDataList = document.getElementById('confirm-data-list');
+        const confirmBtn = document.getElementById('btn-confirm');
+        const currentSizeDisplay = document.getElementById('current-size-display');
+        const sizeTextContainer = document.getElementById('size-text');
+        const sizeWarningMsg = document.getElementById('size-warning-msg');
+        const sizeProgressBar = document.getElementById('size-progress-bar');
 
-        // セクションの表示・非表示を切り替える関数
-        function toggleSection(id, show) {
-            const el = document.getElementById(id);
-            if (show) {
-                el.classList.remove('hidden');
+        const MAX_SIZE_MB = 25;
+        const MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024;
+
+        // 容量をリアルタイム計算する関数
+        function updateFileSize() {
+            const fileInputs = mainForm.querySelectorAll('input[type="file"]');
+            let totalBytes = 0;
+
+            fileInputs.forEach(input => {
+                if (input.files && input.files.length > 0) {
+                    Array.from(input.files).forEach(file => {
+                        totalBytes += file.size;
+                    });
+                }
+            });
+
+            const totalMB = totalBytes / (1024 * 1024);
+            const percent = Math.min((totalBytes / MAX_SIZE_BYTES) * 100, 100);
+
+            // 表示の更新
+            currentSizeDisplay.innerText = totalMB.toFixed(2);
+            sizeProgressBar.style.width = percent + '%';
+
+            if (totalBytes > MAX_SIZE_BYTES) {
+                // 制限超え
+                sizeTextContainer.classList.add('text-red-600');
+                sizeWarningMsg.classList.remove('hidden');
+                sizeProgressBar.classList.replace('bg-blue-600', 'bg-red-600');
+                confirmBtn.disabled = true;
             } else {
-                el.classList.add('hidden');
+                // 制限内
+                sizeTextContainer.classList.remove('text-red-600');
+                sizeWarningMsg.classList.add('hidden');
+                sizeProgressBar.classList.replace('bg-red-600', 'bg-blue-600');
+                confirmBtn.disabled = false;
             }
         }
 
-        // 確認画面を表示する関数
+        // 全てのファイル入力にイベントリスナーを設定
+        mainForm.querySelectorAll('input[type="file"]').forEach(input => {
+            input.addEventListener('change', updateFileSize);
+        });
+
+        function toggleSection(id, show) {
+            const el = document.getElementById(id);
+            if (show) { el.classList.remove('hidden'); } else { el.classList.add('hidden'); }
+        }
+
         function showConfirmation() {
-            // 基本的なバリデーションチェック (HTML5)
             if (!mainForm.checkValidity()) {
                 mainForm.reportValidity();
                 return;
             }
 
-            // 「4. その他書類」のカスタムチェック (少なくとも1つ必須)
             const certFields = ['file_cert_1', 'file_cert_2', 'file_cert_3', 'file_cert_4'];
             const hasCert = certFields.some(name => mainForm.querySelector(`[name="${name}"]`).files.length > 0);
-            
             const firstCertField = mainForm.querySelector('[name="file_cert_1"]');
+            
             if (!hasCert) {
-                firstCertField.setCustomValidity("「その他書類」を少なくとも1つアップロードしてください。 / Harap unggah setidaknya satu dokumen lainnya.");
+                firstCertField.setCustomValidity("「その他書類」を少なくとも1つアップロードしてください。");
                 mainForm.reportValidity();
                 return;
             } else {
@@ -354,57 +368,42 @@
             }
 
             confirmDataList.innerHTML = '';
-            
-            // フォームの各要素をループして確認用リストを作成
             const elements = mainForm.querySelectorAll('input, select, textarea');
             const processedNames = new Set();
 
             elements.forEach(el => {
                 const name = el.name;
-                if (!name || processedNames.has(name)) return;
-                
+                if (!name || processedNames.has(name) || el.type === 'submit') return;
                 const label = el.getAttribute('data-label') || name;
                 let value = "";
 
                 if (el.type === 'file') {
-                    const files = el.files;
-                    if (files.length > 0) {
-                        value = Array.from(files).map(f => f.name).join(', ');
-                    } else {
-                        value = "(未添付 / Tidak dilampirkan)";
-                    }
+                    value = el.files.length > 0 ? Array.from(el.files).map(f => f.name).join(', ') : "(未添付)";
                 } else if (el.type === 'radio') {
                     const checkedRadio = mainForm.querySelector(`input[name="${name}"]:checked`);
                     value = checkedRadio ? checkedRadio.value : "";
                 } else {
-                    value = el.value || "(記入なし / Tidak diisi)";
+                    value = el.value || "(記入なし)";
                 }
 
-                // 表示用のHTMLを生成
                 const row = document.createElement('div');
                 row.className = 'confirm-row';
-                row.innerHTML = `
-                    <div class="confirm-label">${label}</div>
-                    <div class="confirm-value">${value}</div>
-                `;
+                row.innerHTML = `<div class="confirm-label">${label}</div><div class="confirm-value">${value}</div>`;
                 confirmDataList.appendChild(row);
                 processedNames.add(name);
             });
 
-            // 画面切り替え
             inputScreen.classList.add('hidden');
             confirmScreen.classList.remove('hidden');
             window.scrollTo(0, 0);
         }
 
-        // 確認画面から戻る関数
         function hideConfirmation() {
             confirmScreen.classList.add('hidden');
             inputScreen.classList.remove('hidden');
             window.scrollTo(0, 0);
         }
 
-        // 最終送信を実行する関数
         function finalSubmit() {
             mainForm.submit();
         }
